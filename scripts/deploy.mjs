@@ -7,10 +7,10 @@ import { execSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+const root = process.cwd();
 const run = (command) => execSync(command, { cwd: root, stdio: "inherit" });
 const git = (args, cwd) => execSync(`git ${args}`, { cwd, stdio: "inherit" });
 
-const root = process.cwd();
 const remote = execSync("git remote get-url origin", { cwd: root }).toString().trim();
 
 run("npm run build");

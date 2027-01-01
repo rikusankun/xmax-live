@@ -2,8 +2,8 @@
   "name": "xmax-live",
   "private": true,
   "version": "1.0.0",
-  "description": "把摄像头里的你实时换成另一个角色 —— 基于 XMAX 实时视频生成 SDK 的网页版",
   "type": "module",
+  "description": "把摄像头里的你实时换成另一个角色 —— 基于 XmaxSDK-Web 官方 Web 示例的独立部署版",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,10 +12,19 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@xmaxai/web-sdk": "2.2.1"
+    "@fontsource-variable/dm-sans": "^5.3.0",
+    "@xmaxai/web-sdk": "^2.2.1",
+    "mediabunny": "1.61.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vconsole": "3.15.1"
   },
   "devDependencies": {
-    "typescript": "5.6.3",
-    "vite": "5.4.21"
+    "@types/node": "^22",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11"
   }
 }

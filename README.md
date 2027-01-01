@@ -1,60 +1,51 @@
-# XMAX 实时化身（网页版）
+# Xmax 实时化身 · 网页版
 
-打开摄像头，选一张角色图，画面里的人当场变成该角色。基于 XMAX 实时视频生成 Web SDK（`@xmaxai/web-sdk` 2.2.1）做的网页版，纯前端、没有后端。
+官方 [XmaxSDK-Web](https://github.com/Xmax-AI/XmaxSDK-Web) 里的 Web 示例 `examples/xlab-react`，改成不依赖官方 monorepo、可直接独立构建部署的版本，发布在 GitHub Pages。
 
-## 本地跑起来
+**线上地址：https://rikusankun.github.io/xmax-live/**
+
+## 和官方仓库的差别（只有三处）
+
+| 位置 | 官方示例 | 这里 |
+| --- | --- | --- |
+| `package.json` | `@xmaxai/web-sdk: "*"`，靠 pnpm workspace 链接本地源码 | `@xmaxai/web-sdk: "^2.2.1"`，直接用 npm 上发布的版本 |
+| `vite.config.ts` | 把 `@xmaxai/web-sdk` 别名指向 `../../packages/xmax-sdk/src` | 去掉别名；另加 `base: "./"` 以便部署到 Pages 子路径 |
+| `tsconfig.json` | `extends "../../tsconfig.base.json"` | 把那份基础配置内联进来，`src` 一行没改 |
+
+`src/`、`public/`、`index.html` 全部是官方原样。所以官方仓库更新时，把 `src` 目录整体覆盖过来即可。
+
+## 本地跑
 
 ```bash
 npm install
 npm run dev
 ```
 
-浏览器打开终端里给出的地址（一般是 http://localhost:5173）。摄像头要求 `https` 或 `localhost`，用 `localhost` 就行。
+打开 http://localhost:7100 ，右上角 🔑 填自己的 XMAX API Key（存在浏览器 localStorage，`xmax.xlab.apiKey`）。
 
-- 右上角「API Key」里粘你自己的 Key（保存在浏览器 localStorage，不会上传到任何服务器）
-- 选一个内置角色，或上传自己的角色图
-- 点「开始实时化身」，允许摄像头就行
+注意：`@xmaxai/web-sdk` 自带是 `x2.2` 模型；页面上默认 RTC 通道是 **VeRTC**，实测能连通。如果换 Agora 连不上（卡在连接、报 CANCELLED），换回 VeRTC 或选 TRTC。
 
-## 已经部署好的地址
-
-**https://rikusankun.github.io/xmax-live/**
-
-源码在 `master` 分支，发布产物在 `gh-pages` 分支（GitHub Pages 从那里读）。改了代码之后重新发布只要一条命令：
+## 发布
 
 ```bash
 npm run deploy
 ```
 
-它会自动构建、把 `dist` 推到 `gh-pages`，一分钟左右线上就是新版本。也可以用任何静态托管（Netlify / Vercel / Cloudflare Pages），构建命令 `npm run build`，产物目录 `dist`。
+构建 + 把 `dist` 推到 `gh-pages` 分支，GitHub Pages 自动更新。
 
-## 结构
+## 功能（官方示例自带的）
 
-```
-index.html          页面骨架（首屏 + 会话舞台 + 设置弹层）
-src/main.ts         UI 逻辑：设置、角色选择、会话开关、错误提示
-src/session.ts      SDK 封装：客户端、实时会话、双画面视图、统计、参考图上传
-src/config.ts       内置角色、默认描述、存储键
-src/styles.css      样式
-public/presets/     内置角色图（3 张，已压缩到 100KB 左右）
-```
+- 模型切换：X2.0 / X2.1 / X2.1-Flash / X2.2 / X2.2-Flash
+- RTC 通道：Agora / TRTC / VeRTC
+- 摄像头：前/后、按设备选、旋转、5 种画面比例、单麦克风开关
+- 四种玩法：角色替换 / 虚拟试衣 / 风格迁移 / 虚拟召唤，另有自由输入
+- 内置几十个官方角色图（走官方 CDN），也能上传自己的参考图
+- 录制（WebCodecs + MediaRecorder）、结果美颜、远端音量
+- 实时统计：启动耗时、上下行分辨率/帧率/码率、丢包、E2E 延迟
 
-## 能改的地方
+## 要知道的
 
-- **换内置角色**：把图片放进 `public/presets/`，改 `src/config.ts` 里的 `PRESETS`。
-- **模型**：`src/session.ts` 里 `RealtimeModel.x2_2`，可换成 `x2_2_flash`（更快、更省）。
-- **换装玩法**：把「高级：自定义生成描述」改成 `视频中人物衣服替换成参考图中衣服`，参考图换成衣服图即可。
-- **传输通道**：设置里可以选自动 / 声网 Agora / 腾讯 TRTC。SDK 默认让 x2.2 走声网，某些网络下声网 WebSocket 端口被挡，换 TRTC 往往能通。
-- **静止图当输入**：SDK 还支持 `createLocalImageStream` / `createLocalVideoStream`，不用摄像头也能拿图片或视频文件跑生成。
-
-## 几个要知道的坑
-
-- **API Key 不要写进代码里**。GitHub Pages 是公开的，仓库里写死的 Key 等于公开。现在的方式是每个访问者填自己的 Key。
-- **每次会话都会扣额度**，连接失败也可能扣。额度可以在设置里点「检测 Key」查。
-- **浏览器必须支持 WebRTC + WebCodecs**，桌面 Chrome / Edge 最稳；iOS Safari 14.3 以上也认，但视图在小屏上会变竖版。
-- **网络**：SDK 要连 XMAX 的 API 和 RTC 边缘节点（声网/Trtc，走 UDP 和 4704 等端口）。公司网络、某些代理会挡，现象是停在「连接云端」然后报 `CANCELLED` 或 `NETWORK_ERROR`。
-- **想让朋友不用 Key 也能玩**：需要加一个只做转发的后端（例如 Cloudflare Worker 把 `/realtime` 和 `/storage` 反代并注入 Key），否则只能各自带 Key。
-
-## 对应官方文档
-
-- 快速开始：https://platform.xmax.ai/docs/quick-start
-- SDK 仓库与示例：https://github.com/Xmax-AI/XmaxSDK-Web
+- **Key 显示在右上角**：官方示例把已保存的 Key 明文显示在标题栏，做公开站点时注意别录屏分享。
+- **每次会话扣额度**，连接失败也可能扣。额度在 XMAX 控制台看。
+- **网络**：要能连 XMAX API 和所选 RTC 通道。某些网络封 Agora 的 4704 端口，表现为卡在建立连接，换 VeRTC/TRTC 即可。
+- **页面文案和版权是官方的**（“Reimagining Live Video with Xmax”、Copyright © 2026 XMAX.AI PTE.LTD.）。要改成自己的品牌，得动 `src/App.tsx`、`index.html` 标题和 logo，另外内置角色图在官方 CDN 上，正式对外运营前建议换成自己的素材并把版权行改成自己的。
