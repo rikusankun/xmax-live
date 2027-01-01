@@ -50,8 +50,16 @@ const MODE_PROMPTS = {
 const STYLE_IMAGE_PROMPT = `${MODE_PROMPTS.vibex}。`;
 const SUMMON_IMAGE_PROMPT = "召唤新增任务：保留原视频中已有的主体，额外加入参考图中的主体，不替换任何原有主体。把参考图的小动物召唤到视频人物的肩膀上";
 
-/** 内置图全部放在站点自己的 public/presets 里，不再依赖 XMAX 的 CDN。 */
-const PRESET_BASE = `${import.meta.env.BASE_URL}presets`;
+/**
+ * 内置图全部放在站点自己的 public/presets 里，不再依赖 XMAX 的 CDN。
+ * 必须拼成绝对地址（https://站点/presets/…）：生成时这张地址会交给服务端去拉图，
+ * 相对路径服务端解析不了。BASE_URL 是 "./"，所以用文档地址补全。
+ */
+const PRESET_BASE = new URL(`${import.meta.env.BASE_URL}presets/`, document.baseURI).href;
+
+/** 本地跑（localhost）时服务端拉不到本机图片，内置图退回官方 CDN；线上永远用本地文件。 */
+const USE_LOCAL_IMAGES = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+const FALLBACK_CDN = "https://cdn.22duck.cn/images/playground";
 
 /** 缩略图与生成使用同一张图片，列表加载中心裁剪的 WebP，生成保留原图。 */
 function makePreset(
@@ -60,12 +68,14 @@ function makePreset(
   referenceFile: string,
   prompt = MODE_PROMPTS[group],
 ): StylePreset {
-  const base = `${PRESET_BASE}/${group}`;
+  const base = `${PRESET_BASE}${group}`;
   return {
     id: `preset:${group}:${referenceFile}`,
     name,
     thumbnail: `${base}/thumb/${referenceFile.replace(/\.[^.]+$/, "")}.webp`,
-    reference: `${base}/${referenceFile}`,
+    reference: USE_LOCAL_IMAGES
+      ? `${base}/${referenceFile}`
+      : `${FALLBACK_CDN}/${group}/${referenceFile}?v=32&presetVersion=20261030`,
     prompt,
   };
 }
@@ -75,7 +85,7 @@ function makePreset(
  * 缩略图由 `npm run presets` 自动生成，文件名随意，格式 jpg/png/webp 都行。
  */
 function makeMine(name: string, referenceFile: string, prompt = MODE_PROMPTS.charx): StylePreset {
-  const base = `${PRESET_BASE}/mine`;
+  const base = `${PRESET_BASE}mine`;
   return {
     id: `preset:mine:${referenceFile}`,
     name,
