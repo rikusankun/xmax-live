@@ -39,7 +39,7 @@ export function useCaptureDevices(showPickers: boolean) {
   }, [media, refresh, showPickers]);
 
   async function requestAccess(kind: CaptureInputKind) {
-    if (!media?.getUserMedia) throw new Error("Browser media access is unavailable.");
+    if (!media?.getUserMedia) throw new Error("当前浏览器不支持访问摄像头或麦克风");
     if (requestInProgress.current) return;
     requestInProgress.current = true;
     setRequestingAccess(true);
@@ -70,12 +70,12 @@ interface CaptureDevicePickerProps {
 /** Shows default input, available devices, and the microphone-off choice in compact selectors. */
 export function CaptureDevicePicker({ kind, devices, selected, disabled, onSelect, onRequestAccess }: CaptureDevicePickerProps) {
   const microphone = kind === "audioinput";
-  const label = microphone ? "Microphone" : "Camera";
+  const label = microphone ? "麦克风" : "摄像头";
   const inputs = devices.filter(device => device.kind === kind && device.deviceId && device.deviceId !== DEFAULT_INPUT);
   const value = selected === null ? INPUT_OFF : selected === undefined ? DEFAULT_INPUT : DEVICE_PREFIX + selected;
-  const defaultLabel = `Default ${label.toLowerCase()}`;
+  const defaultLabel = microphone ? "默认麦克风" : "默认摄像头";
   const options: { value: string; text: string; disabled?: boolean }[] = [
-    ...(microphone ? [{ value: INPUT_OFF, text: "Microphone off" }] : []),
+    ...(microphone ? [{ value: INPUT_OFF, text: "关闭麦克风" }] : []),
     { value: DEFAULT_INPUT, text: defaultLabel },
     ...inputs.map((device, index) => ({
       value: DEVICE_PREFIX + device.deviceId,
@@ -83,7 +83,7 @@ export function CaptureDevicePicker({ kind, devices, selected, disabled, onSelec
     })),
   ];
   if (typeof selected === "string" && !options.some(option => option.value === value)) {
-    options.push({ value, text: `${label} unavailable`, disabled: true });
+    options.push({ value, text: `${label}不可用`, disabled: true });
   }
   const selectedText = options.find(option => option.value === value)?.text ?? defaultLabel;
 
@@ -100,7 +100,7 @@ export function CaptureDevicePicker({ kind, devices, selected, disabled, onSelec
         {options.map(option => (
           <option key={option.value} value={option.value} disabled={option.disabled}>{option.text}</option>
         ))}
-        {inputs.length === 0 && <option value={ALLOW_ACCESS}>Allow {label.toLowerCase()} access…</option>}
+        {inputs.length === 0 && <option value={ALLOW_ACCESS}>允许访问{label}…</option>}
       </select>
       <span className="heroInputButton" aria-hidden="true">
         <span className="heroInputText">{selectedText}</span>

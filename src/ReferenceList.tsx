@@ -89,10 +89,10 @@ export function ReferenceList({ items, rowRef, hidden = false, disabled, onUploa
         className="presetItem uploadItem"
         onClick={onUpload}
         disabled={disabled}
-        title="Upload your own reference image"
+        title="上传自己的参考图"
       >
         <span className="uploadCircle">＋</span>
-        <span>Upload</span>
+        <span>上传</span>
       </button>
       {items.map((item) => (
         <button
@@ -102,7 +102,7 @@ export function ReferenceList({ items, rowRef, hidden = false, disabled, onUploa
           disabled={disabled || item.upload_status === "uploading"}
           aria-pressed={item.is_selected}
           aria-busy={item.upload_status === "uploading"}
-          title={item.error ? `${item.error} — Click to retry` : item.name}
+          title={item.error ? `${item.error} —— 点击重试` : item.name}
         >
           <span className="presetThumbnail">
             {item.thumbnail ? (
@@ -122,7 +122,7 @@ export function ReferenceList({ items, rowRef, hidden = false, disabled, onUploa
               </span>
             )}
             {item.upload_status === "error" && (
-              <span className="presetUploadOverlay presetUploadError">Retry</span>
+              <span className="presetUploadOverlay presetUploadError">重试</span>
             )}
           </span>
           <span>{item.name}</span>

@@ -47,7 +47,7 @@ const API_KEY_STORAGE = "xmax.xlab.apiKey";
 const wordmarkUrl = `${import.meta.env.BASE_URL}xmax-wordmark.png`;
 const CAMERA_ROTATIONS = [0, 90, 180, 270] as const satisfies readonly CameraRotation[];
 const environment = import.meta.env.MODE === "china" ? XmaxEnvironment.china : XmaxEnvironment.global;
-const statisticsLanguage = environment === XmaxEnvironment.global ? "en" : "zh-CN";
+const statisticsLanguage = "zh-CN" as const;
 const stats = statisticsLabels[statisticsLanguage];
 
 function useStoredValue<T extends string>(
@@ -359,7 +359,7 @@ export function App() {
   async function handleStart(videoFile?: File) {
     if (generationBusyRef.current || requestingAccess) return;
     if (!apiKey) {
-      setErrorText("API Key is required — click the key button in the top-right corner to enter it");
+      setErrorText("需要先填写 API Key —— 点右上角的钥匙按钮填进去");
       return;
     }
     generationBusyRef.current = true;
@@ -627,7 +627,7 @@ export function App() {
         <div className="wechat" ref={wechatRef}>
           <button
             type="button"
-            aria-label="WeChat"
+            aria-label="微信"
             onClick={() => setWechatOpen((open) => !open)}
           >
             <svg
@@ -647,7 +647,7 @@ export function App() {
             <div className="wechatPopover">
               <img
                 src="https://assets.22duck.fun/image/wechatAccount.jpg"
-                alt="WeChat Official Account"
+                alt="微信公众号"
               />
               <span>扫码关注微信公众号</span>
             </div>
@@ -673,7 +673,7 @@ export function App() {
           href="https://www.xmaxai.com"
           target="_blank"
           rel="noreferrer"
-          aria-label="Website"
+          aria-label="官网"
         >
           <svg
             width="20"
@@ -693,9 +693,9 @@ export function App() {
         </a>
       </div>
       <nav className="footerLinks">
-        <a href="mailto:contact@xmax.ai">Contact Us</a>
+        <a href="mailto:contact@xmax.ai">联系我们</a>
         <a href="https://platform.xmaxai.com" target="_blank" rel="noreferrer">
-          API Platform
+          API 平台
         </a>
       </nav>
     </footer>
@@ -745,7 +745,7 @@ export function App() {
           </div>
           <div className="topbarRight">
             <div className="rtcModelPicker">
-              <select className="rtcModelSelect" aria-label="Model" value={model} disabled={busy || sessionActive}
+              <select className="rtcModelSelect" aria-label="模型" value={model} disabled={busy || sessionActive}
                 onChange={(event) => setModel(event.target.value as RealtimeModel)}>
                 {Object.values(RealtimeModel).map((option) => (
                   <option key={option} value={option}>{modelDisplayName(option)}</option>
@@ -757,7 +757,7 @@ export function App() {
               </svg>
             </div>
             <div className="rtcModelPicker">
-              <select className="rtcModelSelect" aria-label="RTC provider" value={provider}
+              <select className="rtcModelSelect" aria-label="传输通道" value={provider}
                 disabled={busy || sessionActive}
                 onChange={(event) => setProvider(event.target.value as RtcProvider)}>
                 <option value={RtcProvider.agora}>Agora</option>
@@ -798,7 +798,7 @@ export function App() {
                   <input
                     autoFocus
                     type="text"
-                    placeholder="API Key"
+                    placeholder="粘贴你的 API Key"
                     value={apiKey}
                     onChange={(event) => setApiKey(event.target.value)}
                     onKeyDown={(event) => {
@@ -814,7 +814,7 @@ export function App() {
         </header>
 
         <main className="hero">
-          <h1>Reimagining Live Video with Xmax</h1>
+          <h1>把镜头里的你，实时换成另一个角色</h1>
           <div className="heroStage">
             <div className="heroActions">
               <button
@@ -825,7 +825,7 @@ export function App() {
                 {busy ? (
                   <>
                     <span className="spinner" aria-hidden="true" />
-                    Starting…
+                    正在启动…
                   </>
                 ) : (
                   <>
@@ -843,7 +843,7 @@ export function App() {
                       <path d="m16 10 6-3.5v11L16 14" />
                       <rect x="2" y="6" width="14" height="12" rx="3" />
                     </svg>
-                    Start Camera
+                    打开摄像头
                   </>
                 )}
               </button>
@@ -873,8 +873,8 @@ export function App() {
                 </button>
                 <select
                   className="heroDisplayPicker heroRotationPicker"
-                  aria-label="Camera rotation"
-                  title="Camera rotation (clockwise)"
+                  aria-label="画面旋转"
+                  title="画面旋转角度（顺时针）"
                   value={cameraRotation}
                   disabled={busy}
                   onChange={(event) => setCameraRotation(Number(event.currentTarget.value) as CameraRotation)}
@@ -886,7 +886,7 @@ export function App() {
                 ref={videoFileInputRef}
                 type="file"
                 accept="video/*,.mp4,.mov,.m4v,.webm"
-                aria-label="Video file"
+                aria-label="视频文件"
                 hidden
                 onChange={(event) => {
                   const input = event.currentTarget;
@@ -894,7 +894,7 @@ export function App() {
                   input.value = "";
                   if (!file) return;
                   if (!file.size) {
-                    setErrorText("Please choose a non-empty video file");
+                    setErrorText("请选择一个内容不为空的视频文件");
                     return;
                   }
                   void handleStart(file);
@@ -906,33 +906,33 @@ export function App() {
                 disabled={busy || requestingAccess}
                 onClick={() => videoFileInputRef.current?.click()}
               >
-                or Upload Video
+                或上传视频
               </button>
             </div>
             <p className="agreement">
-              By starting a session, you agree to our{" "}
+              开始会话即表示你同意我们的{" "}
               <a
                 className="agreementLink"
                 href="https://platform.xmaxai.com/docs/resources/terms"
                 target="_blank"
                 rel="noreferrer"
               >
-                Terms of Use
+                使用条款
               </a>{" "}
-              and{" "}
+              和{" "}
               <a
                 className="agreementLink"
                 href="https://platform.xmaxai.com/docs/resources/privacy"
                 target="_blank"
                 rel="noreferrer"
               >
-                Privacy Policy
+                隐私政策
               </a>
-              .
+              。
             </p>
           </div>
           <p className="copyright">
-            Copyright © 2026 XMAX.AI PTE.LTD. All rights reserved.
+            版权所有 © 2026 XMAX.AI PTE.LTD. 保留所有权利。
           </p>
         </main>
         {footer}
@@ -965,7 +965,7 @@ export function App() {
             onClick={handleStop}
             disabled={busy || recordingStatus === "starting" || recordingStatus === "stopping"}
           >
-            ■ <span className="stopLabelFull">Stop Session</span><span className="stopLabelShort">Stop</span>
+            ■ <span className="stopLabelFull">结束会话</span><span className="stopLabelShort">结束</span>
           </button>
         </div>
       </header>
@@ -979,7 +979,7 @@ export function App() {
                   track={localStream?.videoTrack}
                   style={{ width: "100%", height: "100%" }}
                 />
-                <span className="stageLabel">Local</span>
+                <span className="stageLabel">本地画面</span>
                 {!isMobileLayout && (
                   <div className="localStatistics" id="local-statistics" lang={statisticsLanguage} hidden={!statisticsVisible}>
                     {localStatisticsPanels}
@@ -1007,7 +1007,7 @@ export function App() {
                   />
                 )}
               </div>
-              {!largeScreen && <span className="stageLabel">Result</span>}
+              {!largeScreen && <span className="stageLabel">效果画面</span>}
               <div className="remoteStatistics" id="remote-statistics" lang={statisticsLanguage} hidden={!statisticsVisible}>
                 {showStatisticsOnMainStage && localStatisticsPanels}
                 <StatisticsPanel label={stats.downlinkVideo} rows={[
@@ -1026,7 +1026,7 @@ export function App() {
                 disabled={!remoteStream || busy} onOptionsChange={setBeautySettings} />
               {(!remoteStream || stateText !== RealtimeConnectionState.generating) && (
                 <span className="stageHint">
-                  {isConnected ? "Generating…" : "Waiting for connection…"}
+                  {isConnected ? "生成中…" : "正在等待连接…"}
                 </span>
               )}
             </div>
@@ -1067,8 +1067,8 @@ export function App() {
                 <input
                   type="text"
                   className="promptInput"
-                  aria-label="Describe how you want the video to change"
-                  placeholder="Describe how you want the video to change"
+                  aria-label="描述你想让画面怎么变"
+                  placeholder="描述你想让画面怎么变"
                   value={prompt}
                   enterKeyHint="send"
                   onChange={(event) => setPrompt(event.target.value)}
@@ -1079,8 +1079,8 @@ export function App() {
               ) : (
                 <textarea
                   rows={3}
-                  aria-label="Describe how you want the video to change"
-                  placeholder="Describe how you want the video to change"
+                  aria-label="描述你想让画面怎么变"
+                  placeholder="描述你想让画面怎么变"
                   value={prompt}
                   onChange={(event) => setPrompt(event.target.value)}
                 />
@@ -1101,7 +1101,7 @@ export function App() {
                       className="uploadedRemove"
                       onClick={() => references.remove(uploadedReference.id)}
                       disabled={busy}
-                      title="Remove reference"
+                      title="移除这张参考图"
                     >
                       ×
                     </button>
@@ -1111,8 +1111,8 @@ export function App() {
                     className="uploadButton"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={busy || !apiKey}
-                    title="Upload your own reference image"
-                    aria-label="Upload reference image"
+                    title="上传自己的参考图"
+                    aria-label="上传参考图"
                   >
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                       <path d="M12 4v16M4 12h16" />
@@ -1123,8 +1123,8 @@ export function App() {
                   className="submitButton"
                   onClick={handleSubmitPrompt}
                   disabled={busy || !apiKey || referenceUploading}
-                  title={apiKey ? "" : "Generation requires an API Key"}
-                  aria-label="Submit prompt"
+                  title={apiKey ? "" : "生成需要先填 API Key"}
+                  aria-label="提交生成条件"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4 12h16m-6-6 6 6-6 6" />
@@ -1171,7 +1171,7 @@ export function App() {
           <button
             type="button"
             className="toastClose"
-            aria-label="Dismiss"
+            aria-label="关闭提示"
             onClick={() => setErrorText("")}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">

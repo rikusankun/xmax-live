@@ -72,7 +72,7 @@ export class ReferenceLibrary {
   /** 每次进入生成页都从角色替换的第一张预置图开始，不受之前上传和选中项影响。 */
   async selectInitialReference(apply: ApplyReference): Promise<void> {
     const first = this.items.find((item) => item.mode === "charx" && !item.file);
-    if (!first) throw new Error("No character replacement preset is available");
+    if (!first) throw new Error("没有可用的角色替换预设");
     this.setMode("charx");
     await this.select(first.id, apply);
   }
@@ -105,7 +105,7 @@ export class ReferenceLibrary {
   /** 先插入首位展示本地预览，上传后复用预置图的选中、生成流程。 */
   async addFile(file: File, prompt: string, apply: ApplyReference): Promise<void> {
     if (!file.size || (file.type && !file.type.startsWith("image/"))) {
-      throw new Error("Please choose a non-empty image file");
+      throw new Error("请选择一个内容不为空的图片文件");
     }
     const thumbnail = URL.createObjectURL(file);
     this.previews.add(thumbnail);
@@ -146,7 +146,7 @@ export class ReferenceLibrary {
     // 纯提示词预设没有图片和本地文件，可直接提交文本条件。
     if (!item.thumbnail && !item.file && item.prompt.trim()) return Promise.resolve(item);
     const file = item.file;
-    if (!file) return Promise.reject(new Error("Reference image has no usable path"));
+    if (!file) return Promise.reject(new Error("这张参考图没有可用的路径"));
     const existing = this.uploads.get(item.id);
     if (existing) return existing;
     this.patch(item.id, { upload_status: "uploading", upload_progress: 0, error: undefined });
@@ -155,7 +155,7 @@ export class ReferenceLibrary {
         this.patch(item.id, { upload_progress: Math.min(100, Math.max(0, Math.round(loaded / total * 100))) });
       }
     })).then((reference_path) => {
-      if (!reference_path.trim()) throw new Error("Upload returned an empty reference path");
+      if (!reference_path.trim()) throw new Error("上传接口返回了空的参考图地址");
       return this.patch(item.id, { reference_path, upload_status: "ready", upload_progress: 100 });
     }).catch((error: unknown) => {
       this.patch(item.id, {

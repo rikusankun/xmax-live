@@ -13,7 +13,7 @@ export async function saveRecording(result: RecordingResult, url: string): Promi
   if (picker) {
     const extension = result.fileName.endsWith(".mp4") ? ".mp4" : ".webm";
     const handle = await picker.call(window, { suggestedName: result.fileName,
-      types: [{ description: "Video", accept: { [result.blob.type]: [extension] } }] });
+      types: [{ description: "视频", accept: { [result.blob.type]: [extension] } }] });
     const file = await handle.createWritable();
     try {
       await file.write(result.blob);

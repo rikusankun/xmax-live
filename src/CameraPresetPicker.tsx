@@ -18,7 +18,7 @@ interface CameraPresetPickerProps {
 /** 在画板内选择当前模型支持的摄像头比例。 */
 export function CameraPresetPicker({ value, presets, disabled = false, onChange }: CameraPresetPickerProps) {
   return (
-    <div className="cameraPresetPicker" role="radiogroup" aria-label="Camera aspect ratio">
+    <div className="cameraPresetPicker" role="radiogroup" aria-label="摄像头画面比例">
       {RATIO_OPTIONS.map(({ label, presets: options }) => {
         const preset = options.find(option => presets.includes(option));
         const size = preset && !disabled ? cameraFormatSize(preset) : undefined;
