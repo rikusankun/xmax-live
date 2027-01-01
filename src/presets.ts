@@ -50,6 +50,9 @@ const MODE_PROMPTS = {
 const STYLE_IMAGE_PROMPT = `${MODE_PROMPTS.vibex}。`;
 const SUMMON_IMAGE_PROMPT = "召唤新增任务：保留原视频中已有的主体，额外加入参考图中的主体，不替换任何原有主体。把参考图的小动物召唤到视频人物的肩膀上";
 
+/** 内置图全部放在站点自己的 public/presets 里，不再依赖 XMAX 的 CDN。 */
+const PRESET_BASE = `${import.meta.env.BASE_URL}presets`;
+
 /** 缩略图与生成使用同一张图片，列表加载中心裁剪的 WebP，生成保留原图。 */
 function makePreset(
   group: Exclude<ExampleModeKey, "free">,
@@ -57,18 +60,39 @@ function makePreset(
   referenceFile: string,
   prompt = MODE_PROMPTS[group],
 ): StylePreset {
-  const reference = `https://cdn.22duck.cn/images/playground/${group}/${referenceFile}?v=32&presetVersion=20261030`;
+  const base = `${PRESET_BASE}/${group}`;
   return {
-    id: reference,
+    id: `preset:${group}:${referenceFile}`,
     name,
-    thumbnail: `${reference}&imageMogr2/crop/256x256/gravity/center/format/webp/quality/90`,
-    reference,
+    thumbnail: `${base}/thumb/${referenceFile.replace(/\.[^.]+$/, "")}.webp`,
+    reference: `${base}/${referenceFile}`,
     prompt,
   };
 }
 
+/**
+ * 自己加的角色图：把图片丢进 public/presets/mine/，然后在这里加一行。
+ * 缩略图由 `npm run presets` 自动生成，文件名随意，格式 jpg/png/webp 都行。
+ */
+function makeMine(name: string, referenceFile: string, prompt = MODE_PROMPTS.charx): StylePreset {
+  const base = `${PRESET_BASE}/mine`;
+  return {
+    id: `preset:mine:${referenceFile}`,
+    name,
+    thumbnail: `${base}/thumb/${referenceFile.replace(/\.[^.]+$/, "")}.webp`,
+    reference: `${base}/${referenceFile}`,
+    prompt,
+  };
+}
+
+/** 我的角色：排在角色替换列表最前面，留空就是不加。 */
+const MY_PRESETS: readonly StylePreset[] = [
+  // makeMine("我的角色", "my-role.png"),
+];
+
 /** 角色替换预设。 */
 const CHARX_PRESETS: readonly StylePreset[] = [
+  ...MY_PRESETS,
   makePreset("charx", "硅谷马哥", "charx_image1.jpeg"),
   makePreset("charx", "糖果少女", "charx_image21.png"),
   makePreset("charx", "大眼萌妹", "charx_image2.jpeg"),

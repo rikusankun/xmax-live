@@ -4,6 +4,27 @@
 
 **线上地址：https://rikusankun.github.io/xmax-live/**
 
+## 角色图：存在站点里，换电脑也在
+
+内置的 45 张角色图已经全部下载到 `public/presets/<模式>/`，不再指向 XMAX 的 CDN（`cdn.22duck.cn`）。图片随站点一起发布，换电脑、换浏览器、断网、官方换图床都不影响；`public/presets/<模式>/thumb/` 是列表用的小图（256×256 WebP，每张几 KB 到十几 KB）。
+
+要补图或更新内置图，跑一次：
+
+```bash
+npm run presets
+```
+
+脚本会读 `src/presets.ts` 里的 `makePreset(...)` 逐个下载、长边压到 1024、生成缩略图；已经存在的会跳过，断网中断后重跑即可补齐。
+
+**加自己的角色**：
+
+1. 把图（jpg/png/webp，建议长边 ≥ 1024、人物正面、光线均匀）放进 `public/presets/mine/`；
+2. `npm run presets` —— 生成缩略图，并打印出要粘贴的那一行；
+3. 把打印的 `makeMine("名字", "文件名")` 粘到 `src/presets.ts` 的 `MY_PRESETS` 数组；
+4. `npm run deploy`。
+
+自己传的临时参考图（界面里点上传的那张）目前仍只存在当次页面，刷新就没了——它要先传到 XMAX 图床才能生成，属于消耗额度的临时素材，不适合长期囤。
+
 ## 外观：自定义皮肤
 
 `src/styles.css` 末尾有一段「自定义皮肤：深夜霓虹」，只覆盖颜色变量和少量浅色硬编码值，不动布局和结构。想恢复官方浅色皮肤，把那段整块删掉即可。
@@ -22,7 +43,7 @@
 | `vite.config.ts` | 把 `@xmaxai/web-sdk` 别名指向 `../../packages/xmax-sdk/src` | 去掉别名；另加 `base: "./"` 以便部署到 Pages 子路径 |
 | `tsconfig.json` | `extends "../../tsconfig.base.json"` | 把那份基础配置内联进来，`src` 一行没改 |
 
-`src/`、`public/`、`index.html` 全部是官方原样。所以官方仓库更新时，把 `src` 目录整体覆盖过来即可。
+`src/`、`index.html` 基本是官方原样（`src/presets.ts` 里的图地址换成了本地、`App.tsx` 有中文与顶栏改动）。官方仓库更新时，覆盖前先看这两处别被冲掉。
 
 ## 本地跑
 
