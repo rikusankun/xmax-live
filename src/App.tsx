@@ -43,6 +43,8 @@ import { RecordingSaveDialog } from "./recording/RecordingSaveDialog";
 import type { RecordingResult } from "./recording/recordingMessages";
 
 const API_KEY_STORAGE = "xmax.xlab.apiKey";
+// 部署到子路径（如 GitHub Pages 的 /xmax-live/）时，绝对路径 "/xmax-wordmark.png" 会 404，跟着 base 走。
+const wordmarkUrl = `${import.meta.env.BASE_URL}xmax-wordmark.png`;
 const CAMERA_ROTATIONS = [0, 90, 180, 270] as const satisfies readonly CameraRotation[];
 const environment = import.meta.env.MODE === "china" ? XmaxEnvironment.china : XmaxEnvironment.global;
 const statisticsLanguage = environment === XmaxEnvironment.global ? "en" : "zh-CN";
@@ -739,7 +741,7 @@ export function App() {
         <div className="page">
         <header className="topbar">
           <div className="brand">
-            <img className="brandLogo" src="/xmax-wordmark.png" alt="Xmax" />
+            <img className="brandLogo" src={wordmarkUrl} alt="Xmax" />
           </div>
           <div className="topbarRight">
             <div className="rtcModelPicker">
@@ -944,7 +946,7 @@ export function App() {
     <div className={`page sessionPage${largeScreen ? " largeScreen" : ""}`}>
       <header className="topbar">
         <div className="brand">
-          <img className="brandLogo" src="/xmax-wordmark.png" alt="Xmax" />
+          <img className="brandLogo" src={wordmarkUrl} alt="Xmax" />
         </div>
         <div className="sessionControls">
           {!isMobileLayout && (
