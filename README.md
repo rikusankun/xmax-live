@@ -15,15 +15,17 @@ npm run dev
 - 选一个内置角色，或上传自己的角色图
 - 点「开始实时化身」，允许摄像头就行
 
-## 部署成别人也能开的在线站
+## 已经部署好的地址
 
-推到 GitHub 后，仓库里的 `.github/workflows/deploy.yml` 会自动构建并发布到 GitHub Pages：
+**https://rikusankun.github.io/xmax-live/**
 
-1. `gh repo create <用户名>/xmax-live --public --source=. --push`
-2. 仓库 Settings → Pages → Source 选 **GitHub Actions**
-3. 等 Actions 跑完，地址是 `https://<用户名>.github.io/xmax-live/`
+源码在 `master` 分支，发布产物在 `gh-pages` 分支（GitHub Pages 从那里读）。改了代码之后重新发布只要一条命令：
 
-也可以用任何静态托管（Netlify / Vercel / Cloudflare Pages），构建命令 `npm run build`，产物目录 `dist`。
+```bash
+npm run deploy
+```
+
+它会自动构建、把 `dist` 推到 `gh-pages`，一分钟左右线上就是新版本。也可以用任何静态托管（Netlify / Vercel / Cloudflare Pages），构建命令 `npm run build`，产物目录 `dist`。
 
 ## 结构
 
