@@ -4,6 +4,16 @@
 
 **线上地址：https://rikusankun.github.io/xmax-live/**
 
+## 外观：自定义皮肤
+
+`src/styles.css` 末尾有一段「自定义皮肤：深夜霓虹」，只覆盖颜色变量和少量浅色硬编码值，不动布局和结构。想恢复官方浅色皮肤，把那段整块删掉即可。
+
+配套的小改动：
+
+- 顶栏 logo 换成文字标识「✦ 实时化身 LIVE」（`App.tsx` 里的 `.brandLockup`），不再引用官方 wordmark 图。
+- 顶栏 API Key 只显示首尾各 4 位（`maskApiKey`），完整值放在悬浮提示里。
+- 页脚隐藏官方社交/公众号入口（CSS 里 `.footerSocial { display: none }`），版权行改成「实时生成能力由 XMAX.AI 提供 · 本站为个人体验站」。
+
 ## 和官方仓库的差别（只有三处）
 
 | 位置 | 官方示例 | 这里 |

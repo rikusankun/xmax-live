@@ -43,8 +43,12 @@ import { RecordingSaveDialog } from "./recording/RecordingSaveDialog";
 import type { RecordingResult } from "./recording/recordingMessages";
 
 const API_KEY_STORAGE = "xmax.xlab.apiKey";
-// 部署到子路径（如 GitHub Pages 的 /xmax-live/）时，绝对路径 "/xmax-wordmark.png" 会 404，跟着 base 走。
-const wordmarkUrl = `${import.meta.env.BASE_URL}xmax-wordmark.png`;
+
+/** 顶栏只显示首尾各 4 位，完整 Key 放在悬浮提示里，避免公开场景下明文外泄。 */
+function maskApiKey(key: string): string {
+  if (key.length <= 9) return key;
+  return `${key.slice(0, 4)}…${key.slice(-4)}`;
+}
 const CAMERA_ROTATIONS = [0, 90, 180, 270] as const satisfies readonly CameraRotation[];
 const environment = import.meta.env.MODE === "china" ? XmaxEnvironment.china : XmaxEnvironment.global;
 const statisticsLanguage = "zh-CN" as const;
@@ -741,7 +745,11 @@ export function App() {
         <div className="page">
         <header className="topbar">
           <div className="brand">
-            <img className="brandLogo" src={wordmarkUrl} alt="Xmax" />
+            <div className="brandLockup">
+              <span className="brandMark" aria-hidden="true">✦</span>
+              <span className="brandName">实时化身</span>
+              <span className="brandTag">LIVE</span>
+            </div>
           </div>
           <div className="topbarRight">
             <div className="rtcModelPicker">
@@ -776,7 +784,7 @@ export function App() {
                 onClick={() => {
                   setKeyEditorOpen((open) => !open);
                 }}
-                title="API Key"
+                title={apiKey ? apiKey : "API Key"}
               >
                 <svg
                   width="14"
@@ -791,7 +799,7 @@ export function App() {
                 >
                   <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
                 </svg>
-                {apiKey && <span className="keyValue">{apiKey}</span>}
+                {apiKey && <span className="keyValue">{maskApiKey(apiKey)}</span>}
               </button>
               {keyEditorOpen && (
                 <div className="keyPopover">
@@ -932,7 +940,7 @@ export function App() {
             </p>
           </div>
           <p className="copyright">
-            版权所有 © 2026 XMAX.AI PTE.LTD. 保留所有权利。
+            实时生成能力由 XMAX.AI 提供 · 本站为个人体验站
           </p>
         </main>
         {footer}
@@ -946,7 +954,11 @@ export function App() {
     <div className={`page sessionPage${largeScreen ? " largeScreen" : ""}`}>
       <header className="topbar">
         <div className="brand">
-          <img className="brandLogo" src={wordmarkUrl} alt="Xmax" />
+          <div className="brandLockup">
+            <span className="brandMark" aria-hidden="true">✦</span>
+            <span className="brandName">实时化身</span>
+            <span className="brandTag">LIVE</span>
+          </div>
         </div>
         <div className="sessionControls">
           {!isMobileLayout && (

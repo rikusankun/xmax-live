@@ -2058,3 +2058,379 @@ button:disabled,
     white-space: nowrap;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   自定义皮肤：深夜霓虹
+   只覆盖外观变量与硬编码的浅色值，不改动任何布局与结构。
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  color-scheme: dark;
+  --accent: #7c5cff;
+  --accent-hover: #9179ff;
+  --accent-2: #19d3ff;
+  --text: #eef1ff;
+  --text-secondary: #98a0bb;
+  --border: rgba(255, 255, 255, 0.1);
+  --surface: rgba(255, 255, 255, 0.045);
+  --danger: #ff5f6d;
+}
+
+body {
+  background:
+    radial-gradient(1100px 520px at 6% -14%, rgba(124, 92, 255, 0.32), transparent 62%),
+    radial-gradient(900px 520px at 100% 2%, rgba(25, 211, 255, 0.16), transparent 58%),
+    radial-gradient(760px 700px at 50% 118%, rgba(255, 79, 216, 0.12), transparent 60%),
+    #06060b;
+  background-attachment: fixed;
+  color: var(--text);
+}
+
+/* ── 站名标识 ─────────────────────────── */
+
+.brandLockup {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.brandMark {
+  font-size: clamp(18px, 1vw + 12px, 24px);
+  color: var(--accent-2);
+  text-shadow: 0 0 18px rgba(25, 211, 255, 0.55);
+}
+
+.brandName {
+  font-size: clamp(20px, 1vw + 13px, 27px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: linear-gradient(115deg, #ffffff 8%, #cfc8ff 52%, #9bf0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brandTag {
+  padding: 3px 7px 2px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #b9c1dd;
+  transform: translateY(-2px);
+}
+
+/* ── 顶栏药丸控件 ─────────────────────── */
+
+.keyButton,
+.rtcModelSelect,
+.remoteVolumeButton,
+.recordingButton,
+.statisticsToggle,
+.sessionModel,
+.sessionTimer {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 22px rgba(0, 0, 0, 0.4);
+  color: #c3c9e4;
+}
+
+.remoteVolumeButton,
+.statisticsToggle {
+  color: #a7aecb;
+}
+
+.keyButton:not(:disabled):hover,
+.rtcModelSelect:not(:disabled):hover,
+.remoteVolumeButton:not(:disabled):hover,
+.statisticsToggle:hover {
+  border-color: rgba(124, 92, 255, 0.6);
+  background: linear-gradient(180deg, rgba(124, 92, 255, 0.22), rgba(124, 92, 255, 0.08));
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.16);
+  color: #fff;
+}
+
+.keyValue {
+  color: #cdd3ee;
+}
+
+.statisticsToggle.active,
+.remoteVolumeButton.resultBeautyButton.active,
+.heroActions .largeScreenToggle.active {
+  border-color: rgba(124, 92, 255, 0.6);
+  background: linear-gradient(180deg, rgba(124, 92, 255, 0.4), rgba(124, 92, 255, 0.18));
+  color: #efeaff;
+}
+
+.keyPopover,
+.remoteVolumePopover,
+.wechatPopover {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 16, 25, 0.96);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.62);
+  color: var(--text);
+  backdrop-filter: blur(14px);
+}
+
+.keyPopover input {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.keyPopover input:focus {
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.28);
+}
+
+.remoteVolumePopover input[type="range"]::-webkit-slider-thumb,
+.remoteVolumePopover input[type="range"]::-moz-range-thumb {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: #f4f6ff;
+}
+
+/* 下拉展开项跟随深色底，避免浅色选项浮在白底上。 */
+.heroDisplayPicker option,
+.rtcModelSelect option {
+  background: #14141f;
+  color: var(--text);
+}
+
+/* ── 首屏主视觉 ───────────────────────── */
+
+.heroStage {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 30px;
+  background:
+    radial-gradient(78% 62% at 50% -6%, rgba(124, 92, 255, 0.26), transparent 72%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(180deg, rgba(18, 18, 30, 0.95), rgba(7, 7, 13, 0.98));
+  box-shadow:
+    inset 0 0 100px rgba(124, 92, 255, 0.1),
+    0 0 120px rgba(124, 92, 255, 0.16),
+    0 28px 70px rgba(0, 0, 0, 0.62);
+}
+
+.startButton {
+  background: linear-gradient(135deg, #7c5cff 0%, #a862ff 46%, #19d3ff 100%);
+  box-shadow:
+    0 12px 32px rgba(124, 92, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.startButton:not(:disabled):hover {
+  background: linear-gradient(135deg, #8b6dff 0%, #b474ff 46%, #3adcff 100%);
+  box-shadow:
+    0 16px 42px rgba(124, 92, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.heroUploadButton {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dfe3ff;
+}
+
+.heroUploadButton:not(:disabled):hover {
+  border-color: rgba(124, 92, 255, 0.65);
+  background: rgba(124, 92, 255, 0.24);
+}
+
+.heroActions .largeScreenToggle,
+.heroDisplayPicker,
+.heroInputButton {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e6e9fa;
+}
+
+.heroActions .largeScreenToggle:hover:not(.active),
+.heroDisplayPicker:hover:not(:disabled),
+.heroInputPicker select:hover:not(:disabled) + .heroInputButton {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.cameraPresetPicker {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cameraPresetOption span {
+  color: rgba(226, 230, 248, 0.82);
+}
+
+.cameraPresetOption input:checked + span {
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.95), rgba(25, 211, 255, 0.75));
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(124, 92, 255, 0.4);
+}
+
+.agreement {
+  color: #868ea9;
+}
+
+.agreementLink {
+  color: #c7cdf0;
+}
+
+.agreementLink:hover {
+  color: #fff;
+}
+
+.copyright {
+  color: #6f7691;
+}
+
+.hero h1 {
+  letter-spacing: -0.025em;
+  background: linear-gradient(100deg, #ffffff 4%, #e6e0ff 48%, #a9e9ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 10px 36px rgba(124, 92, 255, 0.28);
+}
+
+/* ── 玩法页签与参考图 ─────────────────── */
+
+.modeTabsInner {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(12px);
+}
+
+.modeTab {
+  color: #9ba3bf;
+}
+
+.modeTab:not(:disabled):not(.active):hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.modeTab.active {
+  background: linear-gradient(135deg, #7c5cff 0%, #6f7bff 55%, #19d3ff 100%);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(124, 92, 255, 0.42);
+}
+
+.presetItem img {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.presetItem span {
+  color: #a9b1cc;
+}
+
+.presetItem.active img {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px rgba(25, 211, 255, 0.22), 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.presetItem.active span {
+  color: #fff;
+}
+
+.presetItem:not(:disabled):not(.active):hover img {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.uploadItem .uploadCircle {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd1ea;
+}
+
+.uploadButton {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #dfe3ff;
+}
+
+.uploadButton:not(:disabled):hover {
+  border-color: rgba(124, 92, 255, 0.6);
+  background: rgba(124, 92, 255, 0.2);
+}
+
+.submitButton {
+  border: 0;
+  background: linear-gradient(135deg, #7c5cff, #19d3ff);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(124, 92, 255, 0.4);
+}
+
+.submitButton:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+/* ── 会话页控件 ───────────────────────── */
+
+.stopButton {
+  border-color: rgba(255, 95, 109, 0.45);
+  background: rgba(255, 95, 109, 0.14);
+  color: #ffd3d7;
+}
+
+.stopButton:not(:disabled):hover {
+  border-color: rgba(255, 95, 109, 0.7);
+  background: rgba(255, 95, 109, 0.24);
+  box-shadow: 0 0 0 3px rgba(255, 95, 109, 0.16);
+}
+
+/* ── 错误提示与保存弹窗 ───────────────── */
+
+.toast {
+  border: 1px solid rgba(255, 95, 109, 0.4);
+  background: rgba(22, 18, 28, 0.94);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.62);
+  color: #f1eaff;
+  backdrop-filter: blur(12px);
+}
+
+.toastClose {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.toastClose:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.recordingDialog {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #101019;
+  color: var(--text);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+}
+
+.recordingDialog::backdrop {
+  background: rgba(3, 3, 8, 0.74);
+  backdrop-filter: blur(6px);
+}
+
+/* ── 页脚 ─────────────────────────────── */
+
+.siteFooter {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 26px;
+}
+
+/* 官方社交与公众号入口属于对方品牌，个人站不展示。 */
+.footerSocial {
+  display: none;
+}
+
+.footerLinks a {
+  color: #98a0bb;
+}
+
+.footerLinks a:hover {
+  color: #fff;
+}
+
