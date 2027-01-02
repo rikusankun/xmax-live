@@ -1,4 +1,4 @@
-import { EXAMPLE_MODES, type ExampleModeKey } from "./presets";
+import { EXAMPLE_MODES, type ExampleModeKey, type StylePreset } from "./presets";
 
 /** 一张参考图的完整界面与生成条件；预置图直接可用，本地文件需先上传。 */
 export interface ReferenceItem {
@@ -88,6 +88,23 @@ export class ReferenceLibrary {
     this.intent += 1;
     this.update(this.items.map((item) =>
       item.mode === mode ? item : { ...item, is_selected: false }));
+  }
+
+  /** 同步进来的「我的角色」：整体替换同名条目后插到列表最前面。 */
+  prependMy(presets: readonly StylePreset[]): void {
+    const ids = new Set(presets.map((preset) => preset.id));
+    const kept = this.items.filter((item) => !ids.has(item.id));
+    const added: ReferenceItem[] = presets.map((preset) => ({
+      id: preset.id,
+      mode: "charx" as const,
+      name: preset.name,
+      thumbnail: preset.thumbnail,
+      prompt: preset.prompt,
+      reference_path: preset.reference,
+      is_selected: false,
+      upload_status: "ready" as const,
+    }));
+    this.update([...added, ...kept]);
   }
 
   /** 删除一张本地上传的参考图；若它正被选中，选中状态随之清除。 */

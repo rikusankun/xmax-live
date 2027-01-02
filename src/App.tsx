@@ -24,8 +24,9 @@ import {
 } from "@xmaxai/web-sdk";
 import { XmaxRealtimeDualVideo, XmaxRealtimeVideo } from "@xmaxai/web-sdk/react";
 import { formatNetworkQuality } from "./formatNetworkQuality";
-import { createRef, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { EXAMPLE_MODES, faceRestorationForMode, type ExampleModeKey } from "./presets";
+import { createRef, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { EXAMPLE_MODES, faceRestorationForMode, type ExampleModeKey, type StylePreset } from "./presets";
+import { MyRolesPanel } from "./MyRolesPanel";
 import { ReferenceLibrary, type ReferenceItem } from "./ReferenceLibrary";
 import { ReferenceList } from "./ReferenceList";
 import { RemoteVolumeControl } from "./RemoteVolumeControl";
@@ -263,6 +264,10 @@ export function App() {
   useEffect(() => {
     const unsubscribe = references.subscribe(setReferenceItems);
     return () => { unsubscribe(); references.dispose(); };
+  }, [references]);
+  // 首屏「我的角色」同步成功后，把它们插到参考图列表最前面。
+  const handleMyRolesChange = useCallback((presets: readonly StylePreset[]) => {
+    references.prependMy(presets);
   }, [references]);
   const activeReferences = referenceItems.filter((item) => item.mode === activeModeKey);
   const selectedReference = activeReferences.find((item) => item.is_selected);
@@ -939,6 +944,7 @@ export function App() {
               。
             </p>
           </div>
+          <MyRolesPanel onRolesChange={handleMyRolesChange} />
           <p className="copyright">
             实时生成能力由 XMAX.AI 提供 · 本站为个人体验站
           </p>

@@ -2434,3 +2434,216 @@ body {
   color: #fff;
 }
 
+
+/* ---------- 我的角色：首屏角色库 ---------- */
+
+.myRoles {
+  width: min(680px, 100%);
+  margin: 22px auto 0;
+  padding: 18px 20px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+}
+
+.myRolesHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.myRolesHead h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+
+.myRolesHint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #8a90a8;
+}
+
+.myRolesTools {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.myRolesAdd,
+.myRolesToken {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e7e9f5;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.myRolesAdd {
+  border-color: rgba(139, 108, 255, 0.55);
+  background: linear-gradient(135deg, rgba(139, 108, 255, 0.26), rgba(69, 200, 255, 0.2));
+  color: #fff;
+  font-weight: 600;
+}
+
+.myRolesAdd:hover:not(:disabled),
+.myRolesToken:hover {
+  border-color: rgba(139, 108, 255, 0.75);
+  background: linear-gradient(135deg, rgba(139, 108, 255, 0.38), rgba(69, 200, 255, 0.28));
+}
+
+.myRolesAdd:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.myRolesToken.ok {
+  color: #7ee3b0;
+  border-color: rgba(126, 227, 176, 0.4);
+}
+
+.myRolesTokenBox {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(6, 6, 12, 0.6);
+  font-size: 12px;
+  color: #b9bfd4;
+}
+
+.myRolesTokenBox p {
+  margin: 0 0 8px;
+  line-height: 1.7;
+}
+
+.myRolesTokenBox b {
+  color: #fff;
+  font-weight: 600;
+}
+
+.myRolesTokenBox a {
+  color: #9ac8ff;
+  margin-left: 6px;
+}
+
+.myRolesTokenRow {
+  display: flex;
+  gap: 8px;
+}
+
+.myRolesTokenRow input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 12px;
+}
+
+.myRolesTokenRow button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 108, 255, 0.55);
+  background: rgba(139, 108, 255, 0.24);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.myRolesTokenClear {
+  border-color: rgba(255, 120, 140, 0.45) !important;
+  background: rgba(255, 120, 140, 0.14) !important;
+}
+
+.myRolesTokenWarn {
+  margin: 8px 0 0 !important;
+  color: #7d8299;
+  font-size: 11px;
+}
+
+.myRolesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.myRolesGrid li {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.myRolesGrid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.myRolesName {
+  display: block;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #c7cbe0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.myRolesRemove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 8, 14, 0.72);
+  color: #d8dbea;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.myRolesRemove:hover {
+  border-color: rgba(255, 120, 140, 0.6);
+  color: #ff9db0;
+}
+
+.myRolesState {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #8a90a8;
+}
+
+.myRolesNotice {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #7ee3b0;
+}
+
+.myRolesError {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #ff9db0;
+  word-break: break-word;
+}
