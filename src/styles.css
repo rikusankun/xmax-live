@@ -2686,3 +2686,205 @@ body {
   color: #ffcd7a;
   word-break: break-word;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   手感层：按 apple-design / emil-design-eng 校准
+   只改交互反馈与过渡曲线（transform / 颜色 / 透明度），不动任何布局尺寸。
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* 强 ease-out：进出场用，起步快、落地稳 */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* 强 ease-in-out：屏内位移用 */
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-hover: 160ms;
+  --dur-surface: 220ms;
+}
+
+/* ── 1. 按下去就有反应，不等松开 ───────────────────────── */
+
+.startButton,
+.heroUploadButton,
+.submitButton,
+.uploadButton,
+.uploadedRemove,
+.stopButton,
+.modeTab,
+.keyButton,
+.myRolesAdd,
+.myRolesToken,
+.myRolesRefresh,
+.myRolesRemove,
+.toastClose,
+.presetItem {
+  transition:
+    transform var(--dur-press) var(--ease-out-strong),
+    background var(--dur-hover) var(--ease-out-strong),
+    background-color var(--dur-hover) var(--ease-out-strong),
+    border-color var(--dur-hover) var(--ease-out-strong),
+    color var(--dur-hover) var(--ease-out-strong),
+    box-shadow var(--dur-surface) var(--ease-out-strong),
+    opacity var(--dur-hover) var(--ease-out-strong);
+}
+
+/* 缩到 97%：像真的被按下去一点，松开回弹 */
+.startButton:not(:disabled):active,
+.heroUploadButton:not(:disabled):active,
+.submitButton:not(:disabled):active,
+.uploadButton:not(:disabled):active,
+.stopButton:not(:disabled):active,
+.modeTab:not(:disabled):active,
+.keyButton:not(:disabled):active,
+.myRolesAdd:not(:disabled):active,
+.myRolesToken:active,
+.myRolesRefresh:not(:disabled):active,
+.myRolesRemove:active,
+.toastClose:active,
+.uploadedRemove:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* 角色小圆图更小，按下去收得更紧 */
+.presetItem:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+/* ── 2. 选中的角色浮起来一格 ─────────────────────────── */
+
+.presetItem img,
+.presetItem .presetPromptIcon {
+  transition:
+    transform var(--dur-surface) var(--ease-out-strong),
+    border-color var(--dur-hover) var(--ease-out-strong),
+    background var(--dur-hover) var(--ease-out-strong),
+    color var(--dur-hover) var(--ease-out-strong),
+    box-shadow var(--dur-surface) var(--ease-out-strong);
+}
+
+.presetItem.active img,
+.presetItem.active .presetPromptIcon {
+  transform: scale(1.05);
+  box-shadow:
+    0 0 0 3px rgba(124, 92, 255, 0.2),
+    0 6px 18px rgba(124, 92, 255, 0.28);
+}
+
+.myRolesGrid li {
+  transition:
+    transform var(--dur-surface) var(--ease-out-strong),
+    border-color var(--dur-hover) var(--ease-out-strong);
+}
+
+/* 悬停只在真有指针的设备上放大，触屏不会“粘住” */
+@media (hover: hover) and (pointer: fine) {
+  .presetItem:not(:disabled):not(.active):hover img {
+    transform: scale(1.04);
+  }
+
+  .myRolesGrid li:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* ── 3. 浮层从按钮那一侧长出来，不是凭空淡入 ───────────── */
+
+@keyframes surfaceIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+}
+
+@keyframes surfaceInUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+.keyPopover,
+.remoteVolumePopover,
+.wechatPopover {
+  transform-origin: top right;
+  animation: surfaceIn var(--dur-surface) var(--ease-out-strong) both;
+}
+
+/* 微信浮层往上弹，进出走同一条路 */
+.wechatPopover {
+  transform-origin: bottom left;
+  animation-name: surfaceInUp;
+}
+
+/* token 输入框：从面板头部往下展开 */
+.myRolesTokenBox {
+  transform-origin: top center;
+  animation: surfaceIn var(--dur-surface) var(--ease-out-strong) both;
+}
+
+/* ── 4. 键盘也能看出焦点在哪 ──────────────────────────── */
+
+:where(button, a, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── 5. 减少动效：留颜色反馈，去掉位移 ────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .startButton,
+  .heroUploadButton,
+  .submitButton,
+  .uploadButton,
+  .uploadedRemove,
+  .stopButton,
+  .modeTab,
+  .keyButton,
+  .myRolesAdd,
+  .myRolesToken,
+  .myRolesRefresh,
+  .myRolesRemove,
+  .toastClose,
+  .presetItem,
+  .presetItem img,
+  .presetItem .presetPromptIcon,
+  .myRolesGrid li {
+    transition:
+      color 120ms ease,
+      border-color 120ms ease,
+      background-color 120ms ease,
+      opacity 120ms ease;
+  }
+
+  .startButton:active,
+  .heroUploadButton:active,
+  .submitButton:active,
+  .uploadButton:active,
+  .stopButton:active,
+  .modeTab:active,
+  .keyButton:active,
+  .myRolesAdd:active,
+  .myRolesToken:active,
+  .myRolesRefresh:active,
+  .myRolesRemove:active,
+  .toastClose:active,
+  .uploadedRemove:active,
+  .presetItem:active,
+  .presetItem.active img,
+  .presetItem.active .presetPromptIcon,
+  .myRolesGrid li:hover {
+    transform: none;
+  }
+
+  .presetItem.active img,
+  .presetItem.active .presetPromptIcon {
+    box-shadow: none;
+  }
+
+  .keyPopover,
+  .remoteVolumePopover,
+  .wechatPopover,
+  .myRolesTokenBox {
+    animation: none;
+  }
+}
