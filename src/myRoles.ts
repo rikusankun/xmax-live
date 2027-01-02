@@ -128,20 +128,69 @@ async function ghDelete(fileName: string, message: string, token: string): Promi
 /* ---------- 清单 ---------- */
 
 const INDEX_FILE = "index.json";
+const IMAGE_RE = /\.(jpe?g|png|webp|avif)$/i;
+
+interface DirEntry {
+  readonly name: string;
+  readonly type: string;
+}
+
+/** 列出仓库里这个文件夹的内容（GitHub 不是 web 服务器，没有目录页，只能走 API）。 */
+async function listDir(token: string): Promise<DirEntry[]> {
+  const response = await fetch(`${API_BASE}?ref=${BRANCH}&t=${Date.now()}`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`列目录失败（${response.status}）`);
+  const data = (await response.json()) as unknown;
+  return Array.isArray(data) ? (data as DirEntry[]) : [];
+}
+
+/** 直接从文件名推显示名：去掉扩展名和上传时加的时间戳前缀。 */
+function nameFromFile(file: string): string {
+  return file
+    .replace(/\.[^.]+$/, "")
+    .replace(/^[0-9a-z]{5,10}-/i, "")
+    .replace(/[_-]+/g, " ")
+    .trim() || file;
+}
 
 export async function loadMyRoles(): Promise<MyRole[]> {
   const token = getToken();
-  // 优先走 API：CDN 上的 index.json 有几分钟缓存，刚上传完会看不到新图。
+  let entries: DirEntry[] = [];
   try {
-    const entry = await ghGet(INDEX_FILE, token);
-    if (!entry?.content) return [];
-    return parseIndex(decodeBase64(entry.content));
+    entries = await listDir(token);
   } catch (apiError) {
-    // API 限流或断网时退回 CDN 上的静态副本。
+    // 列目录失败（限流/断网）时退回 CDN 上的清单，至少不至于整块空白。
     const response = await fetch(`${RAW_BASE}/${INDEX_FILE}?t=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw apiError;
     return parseIndex(await response.text());
   }
+
+  const files = entries
+    .filter((entry) => entry.type === "file" && IMAGE_RE.test(entry.name))
+    .map((entry) => entry.name);
+  const overrides = await readIndex(token).catch(() => [] as MyRole[]);
+  const byFile = new Map(overrides.map((role) => [role.file, role]));
+
+  const roles: MyRole[] = [];
+  // 清单里登记过的先按清单顺序排（还能带上自定义名字、提示词）。
+  for (const role of overrides) {
+    if (files.includes(role.file)) roles.push(role);
+  }
+  // 文件夹里多出来的图（直接拖进 GitHub 的）自动补上，名字取自文件名。
+  for (const file of files.slice().sort().reverse()) {
+    if (!byFile.has(file)) roles.push({ file, name: nameFromFile(file) });
+  }
+  return roles;
+}
+
+/** 清单只用来覆盖名字/提示词，缺了也不影响列表。 */
+async function readIndex(token: string): Promise<MyRole[]> {
+  const entry = await ghGet(INDEX_FILE, token);
+  if (!entry?.content) return [];
+  return parseIndex(decodeBase64(entry.content));
 }
 
 function parseIndex(text: string): MyRole[] {
@@ -192,35 +241,33 @@ export async function prepareImage(file: File, maxEdge = 1024, quality = 0.88): 
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-function makeFileName(): string {
+/** 文件名自带时间戳前缀 + 名字，既能排序，清单丢了也认得出是哪张。 */
+function makeFileName(name: string): string {
   const stamp = Date.now().toString(36);
-  const random = Math.random().toString(36).slice(2, 6);
-  return `${stamp}-${random}.jpg`;
+  const safe = name.replace(/[\\/:*?"<>|\s]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
+  return `${stamp}-${safe || "role"}.jpg`;
 }
 
-/** 上传一张角色图并写进清单；返回更新后的完整清单。 */
+/** 上传一张角色图；只写一个文件，名字就在文件名里，不额外维护清单。 */
 export async function uploadMyRole(file: File, name: string): Promise<MyRole[]> {
   const token = getToken();
   if (!token) throw new Error("先填一个 GitHub token 才能上传");
   const bytes = await prepareImage(file);
-  const fileName = makeFileName();
-  await ghPut(`${fileName}`, bytes, `新增角色图：${name}`, token);
-  const current = await loadMyRoles();
-  const role: MyRole = { file: fileName, name, addedAt: Date.now() };
-  const next = [role, ...current];
-  await writeIndex(next, token);
-  return next;
+  const fileName = makeFileName(name);
+  await ghPut(fileName, bytes, `新增角色图：${name}`, token);
+  return loadMyRoles();
 }
 
-/** 从清单里去掉一张，并删掉仓库里的图片文件。 */
+/** 删掉仓库里的一张图；清单里登记过就顺手去掉那条。 */
 export async function removeMyRole(file: string): Promise<MyRole[]> {
   const token = getToken();
   if (!token) throw new Error("先填一个 GitHub token 才能删除");
-  const current = await loadMyRoles();
-  const next = current.filter((role) => role.file !== file);
-  await writeIndex(next, token);
-  await ghDelete(file, `删除角色图：${file}`, token).catch(() => {
-    /* 图片删不掉不影响列表，最多留个孤儿文件 */
-  });
-  return next;
+  await ghDelete(file, `删除角色图：${file}`, token);
+  const overrides = await readIndex(token).catch(() => [] as MyRole[]);
+  if (overrides.some((role) => role.file === file)) {
+    await ghPut(INDEX_FILE, new TextEncoder().encode(`${JSON.stringify(
+      overrides.filter((role) => role.file !== file), null, 2)}\n`), "清单去掉一张", token)
+      .catch(() => { /* 清单写不进去也不影响，文件已经删了 */ });
+  }
+  return loadMyRoles();
 }
