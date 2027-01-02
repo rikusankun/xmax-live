@@ -2647,3 +2647,19 @@ body {
   color: #ff9db0;
   word-break: break-word;
 }
+
+.creditPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 108, 255, 0.35);
+  background: rgba(139, 108, 255, 0.14);
+  color: #d9d2ff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+}

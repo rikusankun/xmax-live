@@ -123,6 +123,7 @@ export function App() {
   const [microphoneDeviceId, setMicrophoneDeviceId] = useState<string | null | undefined>(null);
   const [prompt, setPrompt] = useState("");
   const [activeModeKey, setActiveModeKey] = useState<ExampleModeKey>("charx");
+  const [creditBalance, setCreditBalance] = useState<number>();
   const [localStream, setLocalStream] = useState<RealtimeMediaStream | undefined>();
   const { devices, requestingAccess, requestAccess } = useCaptureDevices(!localStream);
   const [remoteStream, setRemoteStream] = useState<RealtimeMediaStream | undefined>();
@@ -299,6 +300,23 @@ export function App() {
   }, []);
 
   const sessionActive = localStream !== undefined;
+
+  // 顶栏剩余额度：填了 Key 就查一次，会话结束后再查一次，省得自己算还剩多少。
+  useEffect(() => {
+    if (!apiKey) {
+      setCreditBalance(undefined);
+      return;
+    }
+    let alive = true;
+    clientRef.current.getCreditBalance()
+      .then((balance) => {
+        if (alive) setCreditBalance(balance.currentBalance);
+      })
+      .catch(() => {
+        if (alive) setCreditBalance(undefined);
+      });
+    return () => { alive = false; };
+  }, [apiKey, sessionActive]);
   const cameraConfiguration = resolveCameraConfiguration(model, cameraPreset, isMobileLayout);
 
   useEffect(() => {
@@ -322,7 +340,7 @@ export function App() {
   const activeMode =
     EXAMPLE_MODES.find((mode) => mode.key === activeModeKey) ??
     EXAMPLE_MODES[0]!;
-  const submitPrompt = activeMode.key === "free" ? prompt : selectedReference?.prompt ?? activeMode.prompt;
+  const submitPrompt = prompt.trim() || selectedReference?.prompt || activeMode.prompt;
 
   const isConnected =
     stateText === RealtimeConnectionState.connected ||
@@ -465,9 +483,10 @@ export function App() {
   /** 提交生成条件：未生成时开始生成，生成中更新条件。 */
   async function handleSubmitPrompt() {
     if (referenceUploading) return;
+    const mode = activeMode.key;
     // 自由输入的生成条件与其他分类无关，清除原参考图的选中态。
-    references.clearOtherModes("free");
-    await submitContext(new RealtimeContext({ prompt: submitPrompt, referencePath }), "free");
+    if (mode === "free") references.clearOtherModes("free");
+    await submitContext(new RealtimeContext({ prompt: submitPrompt, referencePath }), mode);
   }
 
   /** 所有选图和文本提交共用生成入口，条件显式传入，避免读取旧的 React state。 */
@@ -494,7 +513,8 @@ export function App() {
 
   /** 上传完成和普通点击均走同一条选中、生成逻辑。 */
   async function applyReference(item: ReferenceItem) {
-    if (item.mode === "free") setPrompt(item.prompt);
+    // 选中哪张，就把它的提示词填进输入框，方便直接改。
+    setPrompt(item.prompt);
     await submitContext(new RealtimeContext({ prompt: item.prompt, referencePath: item.reference_path }), item.mode);
   }
 
@@ -536,6 +556,7 @@ export function App() {
     // 只切换分类可见性，不改变全局选择，也不自动重新生成。
     references.setMode(mode);
     setActiveModeKey(mode);
+    setPrompt(EXAMPLE_MODES.find((entry) => entry.key === mode)?.prompt ?? "");
     setErrorText("");
   }
 
@@ -823,6 +844,17 @@ export function App() {
                 </div>
               )}
             </div>
+            {typeof creditBalance === "number" && (
+              <div
+                className="creditPill"
+                title={`API Key 账户剩余额度：${creditBalance.toFixed(2)} 学分。X2.2 每秒 1 学分，X2.2-Flash 每秒 0.5 学分，连上就算，空闲也算。`}
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m12 3 2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4Z" />
+                </svg>
+                {creditBalance >= 100 ? Math.round(creditBalance) : creditBalance.toFixed(1)} 学分
+              </div>
+            )}
           </div>
         </header>
 
@@ -1080,7 +1112,7 @@ export function App() {
 
         {/* 隐形等高容器：高度对齐两行参考图列表，切换页签时下方布局不跳动。 */}
         <div className="modeBody">
-            <div className="promptBar" hidden={activeMode.key !== "free"}>
+            <div className="promptBar">
               {isMobileLayout ? (
                 <input
                   type="text"
