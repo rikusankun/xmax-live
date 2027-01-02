@@ -130,6 +130,13 @@ async function ghDelete(fileName: string, message: string, token: string): Promi
 const INDEX_FILE = "index.json";
 const IMAGE_RE = /\.(jpe?g|png|webp|avif)$/i;
 
+/** 最近一次读取是否降级（限流时退回清单），供界面提示。 */
+let loadWarning = "";
+
+export function getLoadWarning(): string {
+  return loadWarning;
+}
+
 interface DirEntry {
   readonly name: string;
   readonly type: string;
@@ -159,12 +166,14 @@ function nameFromFile(file: string): string {
 export async function loadMyRoles(): Promise<MyRole[]> {
   const token = getToken();
   let entries: DirEntry[] = [];
+  loadWarning = "";
   try {
     entries = await listDir(token);
   } catch (apiError) {
     // 列目录失败（限流/断网）时退回 CDN 上的清单，至少不至于整块空白。
     const response = await fetch(`${RAW_BASE}/${INDEX_FILE}?t=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw apiError;
+    loadWarning = "GitHub 目录接口这次没读成功（多半是临时限流），下面显示的是仓库清单里的记录，可能不全，等一下点「刷新」再看。";
     return parseIndex(await response.text());
   }
 

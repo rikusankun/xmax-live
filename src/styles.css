@@ -2663,3 +2663,26 @@ body {
   white-space: nowrap;
   cursor: default;
 }
+
+.myRolesRefresh {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e7e9f5;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.myRolesRefresh:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.myRolesWarning {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #ffcd7a;
+  word-break: break-word;
+}

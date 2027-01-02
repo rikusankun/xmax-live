@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  getLoadWarning,
   getToken,
   loadMyRoles,
   myRoleUrl,
@@ -40,6 +41,7 @@ export function MyRolesPanel({ onRolesChange }: MyRolesPanelProps) {
   const [tokenOpen, setTokenOpen] = useState(false);
   const [tokenDraft, setTokenDraft] = useState("");
   const [tokenSaved, setTokenSaved] = useState(Boolean(getToken()));
+  const [warning, setWarning] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const publish = useCallback((next: readonly MyRole[]) => {
@@ -47,22 +49,25 @@ export function MyRolesPanel({ onRolesChange }: MyRolesPanelProps) {
     onRolesChange?.(toPresets(next));
   }, [onRolesChange]);
 
-  useEffect(() => {
-    let alive = true;
-    loadMyRoles()
-      .then((list) => {
-        if (!alive) return;
-        publish(list);
-        setError("");
-      })
-      .catch((reason: unknown) => {
-        if (alive) setError(reason instanceof Error ? reason.message : String(reason));
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => { alive = false; };
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setWarning("");
+    try {
+      const list = await loadMyRoles();
+      publish(list);
+      const notes = getLoadWarning();
+      if (notes) setWarning(notes);
+      setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setLoading(false);
+    }
   }, [publish]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   const handleFiles = async (files: FileList) => {
     const token = getToken();
@@ -128,6 +133,15 @@ export function MyRolesPanel({ onRolesChange }: MyRolesPanelProps) {
           <p className="myRolesHint">存在你自己的 GitHub 仓库里，换电脑、换浏览器都还在。</p>
         </div>
         <div className="myRolesTools">
+          <button
+            type="button"
+            className="myRolesRefresh"
+            disabled={Boolean(busy) || loading}
+            onClick={() => void reload()}
+            title="重新扫描仓库里的角色图"
+          >
+            刷新
+          </button>
           <button
             type="button"
             className="myRolesAdd"
@@ -227,6 +241,7 @@ export function MyRolesPanel({ onRolesChange }: MyRolesPanelProps) {
 
       {busy && <p className="myRolesState">{busy}</p>}
       {notice && <p className="myRolesNotice">{notice}</p>}
+      {warning && <p className="myRolesWarning">{warning}</p>}
       {error && <p className="myRolesError">{error}</p>}
 
       <input
