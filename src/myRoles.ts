@@ -131,23 +131,26 @@ const INDEX_FILE = "index.json";
 
 export async function loadMyRoles(): Promise<MyRole[]> {
   const token = getToken();
-  // 有 token 走 API（私有仓库也能读），没有 token 走 CDN 上的静态文件。
-  if (token) {
+  // 优先走 API：CDN 上的 index.json 有几分钟缓存，刚上传完会看不到新图。
+  try {
     const entry = await ghGet(INDEX_FILE, token);
     if (!entry?.content) return [];
     return parseIndex(decodeBase64(entry.content));
+  } catch (apiError) {
+    // API 限流或断网时退回 CDN 上的静态副本。
+    const response = await fetch(`${RAW_BASE}/${INDEX_FILE}?t=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) throw apiError;
+    return parseIndex(await response.text());
   }
-  const response = await fetch(`${RAW_BASE}/${INDEX_FILE}?t=${Date.now()}`, { cache: "no-store" });
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`读取角色清单失败（${response.status}）`);
-  return parseIndex(await response.text());
 }
 
 function parseIndex(text: string): MyRole[] {
   try {
     const parsed = JSON.parse(text) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((entry): entry is MyRole => {
+    // 兼容被多包了一层数组的清单（手工改过也不至于整个列表消失）。
+    const flat = parsed.flat(2) as unknown[];
+    return flat.filter((entry): entry is MyRole => {
       const candidate = entry as Partial<MyRole> | null;
       return Boolean(candidate && typeof candidate.file === "string" && candidate.file);
     }).map((entry) => ({
